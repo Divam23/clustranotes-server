@@ -2,25 +2,19 @@ import { capitalizeFirst } from '@/shared/helpers/capitalizeFirstLetter.helper';
 import { z } from 'zod';
 import { NOTE_CATEGORY_ENUM } from '../constants/noteCategory.constant';
 
-const multipartBoolean = z.preprocess(
-  (value) => {
+const multipartBoolean = z.preprocess((value) => {
     if (value === 'true') return true;
     if (value === 'false') return false;
     return value;
-  },
-  z.boolean()
-);
+}, z.boolean());
 
-const optionalString = (schema: z.ZodString) => 
-  z.preprocess(
-    (value) =>{
-      if(typeof value === 'string' && value.trim() === ""){
-        return undefined;
-      }
-      return value;
-    },
-    schema.optional()
-  )
+const optionalString = (schema: z.ZodString) =>
+    z.preprocess((value) => {
+        if (typeof value === 'string' && value.trim() === '') {
+            return undefined;
+        }
+        return value;
+    }, schema.optional());
 
 export const createNoteSchema = z.object({
     body: z.object({
@@ -38,15 +32,29 @@ export const createNoteSchema = z.object({
 
         category: z.enum(NOTE_CATEGORY_ENUM),
 
-        tags: z
-            .array(z.string().trim().min(1).max(30))
-            .max(10, 'At most 10 tags can be applied')
-            .optional()
-            .transform((tags) => {
-                if (!tags) return undefined;
-                const normalized = tags.map((t) => t.toLowerCase());
-                return Array.from(new Set(normalized));
-            }),
+        tags: z.preprocess(
+            (val) => {
+                if (val === undefined || val === null || val === '') return undefined;
+                if (typeof val === 'string') {
+                    try {
+                        const parsed = JSON.parse(val);
+                        return Array.isArray(parsed) ? parsed : [val];
+                    } catch {
+                        return [val];
+                    }
+                }
+                return val;
+            },
+            z
+                .array(z.string().trim().min(1).max(30))
+                .max(10, 'At most 10 tags can be applied')
+                .optional()
+                .transform((tags) => {
+                    if (!tags) return undefined;
+                    const normalized = tags.map((t) => t.toLowerCase());
+                    return Array.from(new Set(normalized));
+                })
+        ),
         collegeName: optionalString(z.string().trim().max(200)),
         course: optionalString(z.string().trim().max(100)),
         branch: optionalString(z.string().trim().max(100)),

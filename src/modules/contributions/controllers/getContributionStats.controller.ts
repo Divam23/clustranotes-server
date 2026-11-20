@@ -29,6 +29,8 @@ const getUserContributionStatsController = asyncHandler(async(req: Request, res:
     const stats = await getUserContributionStats(userId);
     const mappedResponse = mapContributionStatsStatusResponse(stats);
 
+    console.log("Contribution Stats: ",mappedResponse);
+
     return res.status(200).json(new ApiResponse(200, mappedResponse, 'User contribution stats fetched successfully.'));
 });
 

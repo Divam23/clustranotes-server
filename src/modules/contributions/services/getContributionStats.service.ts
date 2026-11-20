@@ -10,7 +10,10 @@ import Note from '@/modules/notes/notes.model';
 export const getUserContributionStats = async (
     userId: mongoose.Types.ObjectId
 ): Promise<UserContributionStats> => {
-    const user = await User.findById(userId).select('stats.totalViews stats.totalDownloads stats.notesUploadedCount');
+    const user = await User.findById(userId)
+        .select('stats.totalViews stats.totalDownloads stats.notesUploadedCount')
+        .lean();
+
     if (!user) {
         throw new ApiError(401, 'Unauthorized Access');
     }
@@ -41,7 +44,7 @@ export const getUserContributionStats = async (
                             {
                                 $and: [
                                     eligibleForVerification,
-                                    { $eq: ['noteVerificationStatus', 'verified'] },
+                                    { $eq: ['$noteVerificationStatus', 'verified'] }, 
                                 ],
                             },
                             1,
@@ -49,52 +52,48 @@ export const getUserContributionStats = async (
                         ],
                     },
                 },
-                pendingReviewNotesCount:{
-                    $sum:{
-                        $cond:[
+                pendingReviewNotesCount: {
+                    $sum: {
+                        $cond: [
                             {
-                                $and:[
+                                $and: [
                                     eligibleForVerification,
-                                    { $eq: ['noteVerificationStatus', 'pending_review'] },
-                                ]
+                                    { $eq: ['$noteVerificationStatus', 'pending_review'] }, 
+                                ],
                             },
                             1,
-                            0
-                        ]
-                    }
+                            0,
+                        ],
+                    },
                 },
-                totalLikesCount:{
-                    $sum:{
-                        $cond:[
-                            {
-                                $and:[
-                                    activeNote,
-                                    {$ifNull: ['$likesCount', 0]},
-                                    0
-                                ]
-                            }
-                        ]
-                    }
-                }
+                totalLikesCount: {
+                    $sum: {
+                        $cond: [
+                            activeNote,
+                            { $ifNull: ['$likesCount', 0] },
+                            0,
+                        ],
+                    },
+                },
             },
         },
         {
+
             $project: {
                 _id: 0,
-                totalVerifiedNotes: 1,
-                pendingReviews: 1,
-                totalLikes: 1,
+                totalVerifiedNotesCount: 1,
+                pendingReviewNotesCount: 1,
+                totalLikesCount: 1,
             },
-        },  
+        },
     ]);
 
     return {
-        notesUploadedCount: user.stats.notesUploadedCount ?? 0,
-        totalDownloadsCount: user.stats.totalDownloads ?? 0,
-        totalViewsCount: user.stats.totalViews ?? 0,
+        notesUploadedCount: user.stats?.notesUploadedCount ?? 0,
+        totalDownloadsCount: user.stats?.totalDownloads ?? 0,
+        totalViewsCount: user.stats?.totalViews ?? 0,
         totalVerifiedNotesCount: noteStats?.totalVerifiedNotesCount ?? 0,
         pendingReviewNotesCount: noteStats?.pendingReviewNotesCount ?? 0,
         totalLikesCount: noteStats?.totalLikesCount ?? 0,
     };
-
 };
