@@ -1,7 +1,7 @@
 import { ApiError } from '@/shared/utils/ApiError';
 import { asyncHandler } from '@/shared/utils/asyncHandler';
 import type { Request, Response } from 'express';
-import { getNoteStatusStats } from '../services/getContributionStats.service';
+import { getNoteStatusStats } from '../services/getNotesStats.service';
 import { ApiResponse } from '@/shared/utils/ApiResponse';
 import { mapNoteStatsStatusResponse } from '../mappers/noteStats.mapper';
 
