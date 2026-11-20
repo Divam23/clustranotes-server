@@ -1,4 +1,4 @@
-import type { NoteStatusStats } from "../types/contribution.types";
+import type { ContributionStatsAgg, NoteStatusStats, UserContributionStats } from "../types/contribution.types";
 
 export const mapNoteStatsStatusResponse = (stats: NoteStatusStats): NoteStatusStats=>{
     return {
@@ -20,3 +20,14 @@ export const mapNoteStatsStatusResponse = (stats: NoteStatusStats): NoteStatusSt
         rejected: stats.rejected ?? 0,
     }
 } 
+
+export const mapContributionStatsStatusResponse = (stats: UserContributionStats): UserContributionStats =>{
+    return {
+        notesUploadedCount: stats.notesUploadedCount ?? 0,
+        pendingReviewNotesCount: stats.pendingReviewNotesCount ?? 0,
+        totalDownloadsCount: stats.totalDownloadsCount ?? 0,
+        totalLikesCount: stats.totalLikesCount ?? 0,
+        totalVerifiedNotesCount: stats.totalVerifiedNotesCount ?? 0,
+        totalViewsCount: stats.totalViewsCount ?? 0 
+    }
+}
