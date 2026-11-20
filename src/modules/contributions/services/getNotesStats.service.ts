@@ -1,24 +1,23 @@
-import Note from "@/modules/notes/notes.model";
-import mongoose from "mongoose";
-import { NoteStatusStats } from "../types/contribution.types";
+import Note from '@/modules/notes/notes.model';
+import mongoose from 'mongoose';
+import { NoteStatusStats } from '../types/contribution.types';
 
 export const getNoteStatusStats = async (userId: mongoose.Types.ObjectId) => {
-
     const activeNote = {
-        $and:[
-            {$ne:['$moderation.isDeleted', true]},
-            {$ne:['$notePublishStatus', 'removed']}
-        ]
-    }
+        $and: [
+            { $ne: ['$moderation.isDeleted', true] },
+            { $ne: ['$notePublishStatus', 'removed'] },
+        ],
+    };
 
     const eligibleForVerification = {
-        $and:[
+        $and: [
             activeNote,
             {
-                $in:['$notePublishStatus', ['published', 'archived']]
-            }
-        ]
-    }
+                $in: ['$notePublishStatus', ['published', 'archived']],
+            },
+        ],
+    };
 
     const [stats] = await Note.aggregate<NoteStatusStats>([
         {
@@ -26,7 +25,7 @@ export const getNoteStatusStats = async (userId: mongoose.Types.ObjectId) => {
                 uploader: userId,
             },
         },
-        
+
         {
             $group: {
                 _id: null,
@@ -36,24 +35,10 @@ export const getNoteStatusStats = async (userId: mongoose.Types.ObjectId) => {
                 deleted: {
                     $sum: {
                         $cond: [
-                            { 
-                                $and:[
-                                    {$eq: ['$moderation.isDeleted', true]},
-                                    {$ne: ['$notePublishStatus',"removed"]} 
-                                ]
-                            },
-                            1,
-                            0
-                        ],
-                    },
-                },
-                draft: {
-                    $sum: {
-                        $cond: [
                             {
                                 $and: [
-                                    activeNote,
-                                    { $eq: ['$notePublishStatus', 'draft'] },
+                                    { $eq: ['$moderation.isDeleted', true] },
+                                    { $ne: ['$notePublishStatus', 'removed'] },
                                 ],
                             },
                             1,
@@ -61,15 +46,23 @@ export const getNoteStatusStats = async (userId: mongoose.Types.ObjectId) => {
                         ],
                     },
                 },
-                
+                draft: {
+                    $sum: {
+                        $cond: [
+                            {
+                                $and: [activeNote, { $eq: ['$notePublishStatus', 'draft'] }],
+                            },
+                            1,
+                            0,
+                        ],
+                    },
+                },
+
                 published: {
                     $sum: {
                         $cond: [
                             {
-                                $and: [
-                                    activeNote,
-                                    { $eq: ['$notePublishStatus', 'published'] },
-                                ],
+                                $and: [activeNote, { $eq: ['$notePublishStatus', 'published'] }],
                             },
                             1,
                             0,
@@ -81,10 +74,7 @@ export const getNoteStatusStats = async (userId: mongoose.Types.ObjectId) => {
                     $sum: {
                         $cond: [
                             {
-                                $and: [
-                                    activeNote,
-                                    { $eq: ['$notePublishStatus', 'archived'] },
-                                ],
+                                $and: [activeNote, { $eq: ['$notePublishStatus', 'archived'] }],
                             },
                             1,
                             0,

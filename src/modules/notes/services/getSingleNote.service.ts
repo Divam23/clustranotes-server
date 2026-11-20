@@ -54,6 +54,10 @@ export const getSingleNoteData = async (firebaseUid: string, noteId: string) => 
             $set: { 'stats.lastViewedAt': new Date() },
         });
 
+        await User.findByIdAndUpdate(user?._id,{
+            $inc:{'stats.totalViews': 1}
+        })
+
     } catch (error) {
         console.error('Failed to record note view', error);
     }

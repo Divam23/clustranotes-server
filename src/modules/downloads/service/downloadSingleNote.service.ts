@@ -48,6 +48,15 @@ export const downloadSingleNote = async (firebaseUid: string, noteId: string) =>
             },
             {session}
         );
+
+        await User.findByIdAndUpdate(
+            user._id,
+            {
+                $inc:{
+                    'stats.totalDownload': 1
+                }
+            }
+        )
         await session.commitTransaction();
 
     } catch (error: any) {

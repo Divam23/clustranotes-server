@@ -25,3 +25,19 @@ export interface NoteEngagementStats {
   totalComments: number;
   totalShares: number;
 }
+
+
+export interface UserContributionStats {
+  totalViewsCount: number;
+  notesUploadedCount: number;
+  totalDownloadsCount: number;
+  totalLikesCount: number;
+  pendingReviewNotesCount: number;
+  totalVerifiedNotesCount: number;
+}
+
+export interface ContributionStatsAgg{
+  totalVerifiedNotesCount: number;
+  pendingReviewNotesCount: number;
+  totalLikesCount: number;
+}
