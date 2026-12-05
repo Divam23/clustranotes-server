@@ -10,6 +10,9 @@ export type GetNoteListOptions = {
     semester?: number;
     category?: NoteCategoryType;
     course?: string;
+    branch?:string;
+    college?:string;
+    university?:string;
     noteContentType?: NoteContentType;
     notePublishStatus?: NoteStatusType;
     noteVerificationStatus?: NoteVerificationStatusType;

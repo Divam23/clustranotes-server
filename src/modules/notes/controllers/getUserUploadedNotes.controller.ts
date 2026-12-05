@@ -9,10 +9,9 @@ import { mapUserUploadedNotes } from '../mappers/getUserUploadedNotes.mapper';
 import { NoteStatusType, NoteVerificationStatusType } from '../constants/noteStatus.constant';
 
 export const getUserUploadedNotesController = asyncHandler(async (req: Request, res: Response) => {
-
-            if (!req.user) {
-                throw new ApiError(401, 'Unauthorized');
-            }
+    if (!req.user) {
+        throw new ApiError(401, 'Unauthorized');
+    }
     const page = Number(req.query.page) || 1;
     const limit = Number(req.query.limit) || 15;
     const query = (req.query.q as string) || '';
@@ -24,14 +23,22 @@ export const getUserUploadedNotesController = asyncHandler(async (req: Request, 
     const notePublishStatus = req.query.notePublishStatus as NoteStatusType;
     const noteVerificationStatus = req.query.noteVerificationStatus as NoteVerificationStatusType;
     const firebaseUid = req.user.firebaseUid;
-    const options = { query, page, limit, subject, semester, category, course, noteContentType, notePublishStatus, noteVerificationStatus };
+    const options = {
+        query,
+        page,
+        limit,
+        subject,
+        semester,
+        category,
+        course,
+        noteContentType,
+        notePublishStatus,
+        noteVerificationStatus,
+    };
 
-    const filteredNotes = await getUserUploadedNotes(
-        {firebaseUid,
-        options}
-    );
+    const filteredNotes = await getUserUploadedNotes({ firebaseUid, options });
 
-    const response = mapUserUploadedNotes(filteredNotes); 
+    const response = mapUserUploadedNotes(filteredNotes);
 
-    return res.status(200).json(new ApiResponse(200, response, "Notes fetched successfully"));
+    return res.status(200).json(new ApiResponse(200, response, 'Notes fetched successfully'));
 });

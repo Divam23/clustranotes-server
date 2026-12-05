@@ -15,6 +15,7 @@ export interface IUser extends Document {
     bio: string;
     college: string;
     course: string;
+    branch: string;
     subjects: string[];
     university: string;
     semester: number;

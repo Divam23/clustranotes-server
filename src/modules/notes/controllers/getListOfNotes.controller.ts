@@ -16,7 +16,16 @@ export const getNoteListController = asyncHandler(async (req: Request, res: Resp
     const course = (req.query.course as string) || undefined;
     const noteContentType = req.query.noteContentType as NoteContentType;
 
-    const notes = await getNoteList({ query, page, limit, subject, semester, category, course, noteContentType });
+    const notes = await getNoteList({
+        query,
+        page,
+        limit,
+        subject,
+        semester,
+        category,
+        course,
+        noteContentType,
+    });
 
     const response = mapNoteListResponse(notes);
 

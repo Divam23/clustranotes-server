@@ -78,6 +78,11 @@ const UserSchema = new Schema(
             trim: true,
             default: '',
         },
+        branch:{
+            type: String,
+            trim: true,
+            default: ''
+        },
         subjects: {
             type: [String],
             default: [],

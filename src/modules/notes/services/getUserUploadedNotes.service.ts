@@ -15,7 +15,7 @@ export const getUserUploadedNotes = async ({
     const user = await User.findOne({ firebaseUid }).lean();
 
     if (!user) {
-        throw new ApiError(400, 'Unauthorized Access');
+        throw new ApiError(401, 'Unauthorized Access');
     }
 
     const filters: QueryFilter<INote> = {

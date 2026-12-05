@@ -23,6 +23,7 @@ import { toggleLikeSchema } from '../likes/validators/toggleLike.validation';
 import { getUserUploadedNotesController } from './controllers/getUserUploadedNotes.controller';
 import { getUserUploadedNotesSchema } from './validators/getUserUploadedNotesSchema.validator';
 import { resolveCurrentUser } from '@/shared/middlewares/resolveCurrentUser.middleware';
+import { getLatestUploadsController } from './controllers/getLatestUploads.controller';
 
 const router = Router();
 
@@ -61,7 +62,15 @@ router
         validate(getUserUploadedNotesSchema),
         getUserUploadedNotesController
     );
-    
+
+router
+    .route('/latest')
+    .get(
+        verifyFirebaseToken,
+        resolveCurrentUser, 
+        requireVerifiedEmail, 
+        getLatestUploadsController
+    );
 router
     .route('/:noteId')
     .get(
@@ -118,7 +127,5 @@ router
         validate(downloadSingleNoteSchema),
         downloadSingleNoteController
     );
-
-
 
 export default router;

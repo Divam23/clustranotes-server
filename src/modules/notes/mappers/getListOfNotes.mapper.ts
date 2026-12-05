@@ -21,6 +21,7 @@ export const mapNoteListResponse = ({
             title: note.title,
             subject: note.subject,
             category: note.category,
+            branch: note.branch,
             tags: note.tags,
             course: note.course,
             university: note.university,
