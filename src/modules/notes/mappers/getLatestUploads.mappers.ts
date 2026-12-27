@@ -1,10 +1,11 @@
-import { INote } from '../types/note.types';
+import mongoose from 'mongoose';
+import { LatestUploadEnrichedNote, LatestUploadNote } from '../types/latestUploads.types';
 
 export const mapLatestUploadedNotes = ({
     notes,
     pagination,
 }: {
-    notes: INote[];
+    notes: LatestUploadEnrichedNote[];
     pagination: {
         page: number;
         limit: number;
@@ -13,6 +14,7 @@ export const mapLatestUploadedNotes = ({
     };
 }) => {
     const mappedNotes = notes.map((note)=>{
+        const uploader = note.uploader;
         return {
             id: note._id,
             title: note.title,
@@ -24,6 +26,7 @@ export const mapLatestUploadedNotes = ({
             course: note.course,
             branch: note.branch,
             college: note.collegeName,
+            university: note.university,
             file: {
                 canDownload: note.file.canDownload,
                 pageCount: note.file.pageCount,
@@ -46,7 +49,17 @@ export const mapLatestUploadedNotes = ({
             submittedForReviewAt: note.submittedForReviewAt,
             approvedAt: note.approvedAt,
             rejectedAt: note.rejectedAt,
-            rejectionReason: note.rejectionReason
+            rejectionReason: note.rejectionReason,
+            isBookmarked: note.isBookmarked,
+            uploader: uploader && 'firstName' in uploader ? 
+            {
+                id: uploader._id.toString(),
+                firstName: uploader.firstName,
+                lastName: uploader.lastName,
+                userName: uploader.userName,
+                avatar: uploader.avatar,
+                userVerificationStatus: uploader.verificationStatus,
+            } : null,
         };
     });
 

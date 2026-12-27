@@ -8,7 +8,6 @@ import firebaseStorageProvider from '@/infrastructure/storage/providers/firebase
 import { CreateNoteDto } from '../dto/createNote.dto';
 import { supportedThumbnailGenerationFormats } from '@/shared/helpers/supportedFileTypeForThumbnail';
 import mongoose from 'mongoose';
-import { NOTE_PUBLISH_STATUS_ENUM } from '../constants/noteStatus.constant';
 
 export const createNote = async ({
     firebaseUid,
@@ -43,7 +42,7 @@ export const createNote = async ({
         session.startTransaction();
         await firebaseStorageProvider.uploadFile(uploadedFile.buffer, path, uploadedFile.mimetype);
 
-        const note = await Note.create({
+        const note = new Note({
             ...noteData,
             file: {
                 storagePath: path,
@@ -52,21 +51,11 @@ export const createNote = async ({
             },
             contentType,
             uploader: user._id,
+            notePublishStatus: 'published',
+            publishedAt: new Date()
         });
-        await Note.findByIdAndUpdate(
-            note._id,
-            {
-                $set: {
-                    notePublishStatus: 'published',
-                },
-            },
-            {
-                returnDocument: 'after',
-                runValidators: true,
-            }
-        );
 
-        await note.save({ session });
+        await note.save({session});
 
         await User.findByIdAndUpdate(
             user._id,
@@ -78,7 +67,8 @@ export const createNote = async ({
 
         await note.populate({
             path: 'uploader',
-            select: '_id firstName lastName userName avatar verificationStatus',
+            select: `_id firstName lastName userName avatar verificationStatus`,
+            options: {session}
         });
         await note.save({ session });
 

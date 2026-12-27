@@ -69,13 +69,13 @@ export const getAllBookmarks = async ({
             }
         },
         {
-            $unwind: 'uploader'
+            $unwind: '$uploader'
         },
         {
             $match:{
                 'note.isPublic': true,
                 'note.notePublishStatus': 'published',
-                'note.moderation?.isDeleted': false
+                'note.moderation.isDeleted': false
             }
         }
     ];

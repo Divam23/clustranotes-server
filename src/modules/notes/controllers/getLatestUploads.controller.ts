@@ -38,10 +38,12 @@ export const getLatestUploadsController = asyncHandler(async (req: Request, res:
 
     const notes = await getLatestUploads({
         profile: profileData,
-        options
+        options,
+        userId: user._id
     });
 
     const response = mapLatestUploadedNotes(notes);
+    
     return res
         .status(200)
         .json(new ApiResponse(200, response, 'Latest notes fetched successfully.'));
